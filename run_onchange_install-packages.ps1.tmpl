@@ -1,0 +1,53 @@
+{{ if eq .chezmoi.os "windows" -}}
+
+$packages = @(
+    "Git.Git"
+    "GitHub.cli"
+    "Neovim.Neovim"
+    "Nushell.Nushell"
+    "Starship.Starship"
+    "ajeetdsouza.zoxide"
+    "rsteube.Carapace"
+    "sharkdp.bat"
+    "eza-community.eza"
+    "junegunn.fzf"
+    "BurntSushi.ripgrep.MSVC"
+    "JesseDuffield.lazygit"
+    "sxyazi.yazi"
+    "astral-sh.uv"
+    "yt-dlp.yt-dlp"
+    "Gyan.FFmpeg"
+    "ImageMagick.ImageMagick"
+    "OliverBetz.ExifTool"
+    "Rustlang.Rustup"
+    "Docker.DockerCLI"
+    "Microsoft.VisualStudioCode"
+    "ZedIndustries.Zed"
+    "twpayne.chezmoi"
+)
+
+$failed = @()
+
+foreach ($id in $packages) {
+    winget list --exact --id $id --accept-source-agreements | Out-Null
+
+	if ($LASTEXITCODE -eq 0) {
+		continue
+	}
+
+    winget install --exact --id $id --source winget --accept-source-agreements --accept-package-agreements
+
+	if ($LASTEXITCODE -ne 0) {
+		$failed += $id
+	}
+}
+
+if ($failed) {
+	throw "Failed to install: $($failed -join ', ')"
+}
+
+if (-not (Get-Command vp -ErrorAction SilentlyContinue)) {
+	Invoke-RestMethod https://vite.plus/ps1 | Invoke-Expression
+}
+
+{{ end -}}

@@ -15,7 +15,7 @@ fish_add_path -P -a "$HOME/.spicetify"
 fish_add_path -P "$HOME/.local/bin"
 
 # Defines PATH plus the `vp` wrapper and its completions
-source "$HOME/.vite-plus/env.fish"
+source "$HOME/.config/vite-plus/env.fish"
 
 # Fish has no named directories (zsh `hash -d`); use `cd $hyperion_themes`
 set -g hyperion_themes "$HOME/Library/Application Support/com.hyperion.chat/themes"

@@ -1,0 +1,68 @@
+{{ if eq .chezmoi.os "darwin" -}}
+
+#!/usr/bin/env bash
+set -euo pipefail
+
+load_brew() {
+	for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+		[ -x "$b" ] && eval "$("$b" shellenv)" && return 0
+	done
+
+	return 1
+}
+
+if ! load_brew; then
+	/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+	load_brew
+fi
+
+# Homebrew refuses to install over apps it didn't install, so those are skipped.
+brew bundle --no-upgrade --file=/dev/stdin <<'EOF'
+
+brew "atuin" unless File.exist?("#{Dir.home}/.atuin/bin/atuin")
+brew "bat"
+brew "chezmoi"
+brew "docker"
+brew "exiftool"
+brew "eza"
+brew "ffmpeg"
+brew "fish"
+brew "fzf"
+brew "gh"
+brew "git"
+brew "git-lfs"
+brew "httpie"
+brew "imagemagick"
+brew "lazygit"
+brew "mole"
+brew "neovim"
+brew "nushell"
+brew "ripgrep"
+brew "starship"
+brew "uv"
+brew "yazi"
+brew "yt-dlp"
+brew "zoxide"
+
+cask "ghostty" unless File.exist?("/Applications/Ghostty.app")
+cask "raycast" unless File.exist?("/Applications/Raycast.app")
+cask "visual-studio-code" unless File.exist?("/Applications/Visual Studio Code.app")
+cask "zed" unless File.exist?("/Applications/Zed.app")
+EOF
+
+if [ ! -x "$HOME/.cargo/bin/rustup" ]; then
+	curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path
+fi
+
+if ! command -v vp >/dev/null; then
+	curl -fsSL https://vite.plus | VP_NODE_MANAGER=yes VP_SELF_SETUP_NO_MODIFY_PATH=1 bash
+fi
+
+fish="$(brew --prefix)/bin/fish"
+grep -qxF "$fish" /etc/shells || echo "$fish" | sudo tee -a /etc/shells >/dev/null
+
+if [ "$(dscl . -read "/Users/$USER" UserShell | awk '{print $2}')" != "$fish" ]; then
+	chsh -s "$fish"
+fi
+
+{{ end -}}
