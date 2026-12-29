@@ -19,7 +19,6 @@ $packages = @(
     "Gyan.FFmpeg"
     "ImageMagick.ImageMagick"
     "OliverBetz.ExifTool"
-    "Rustlang.Rustup"
     "Docker.DockerCLI"
     "Microsoft.VisualStudioCode"
     "ZedIndustries.Zed"
@@ -44,6 +43,41 @@ foreach ($id in $packages) {
 
 if ($failed) {
 	throw "Failed to install: $($failed -join ', ')"
+}
+
+# Rust's MSVC toolchain needs the C++ linker. Any Visual Studio edition that has it will do.
+$vcTools = "Microsoft.VisualStudio.Component.VC.Tools.{{ if eq .chezmoi.arch "arm64" }}ARM64{{ else }}x86.x64{{ end }}"
+
+function Test-VcTools {
+	$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+	(Test-Path $vswhere) -and [bool](& $vswhere -products * -requires $vcTools -property installationPath)
+}
+
+if (-not (Test-VcTools)) {
+	# --force runs the installer even if Build Tools is already there without the C++ workload.
+	winget install --exact --id Microsoft.VisualStudio.2022.BuildTools --source winget --force --accept-source-agreements --accept-package-agreements --override "--wait --quiet --norestart --add Microsoft.VisualStudio.Workload.VCTools --add $vcTools --includeRecommended"
+
+	# Check the result, not the exit code, which is also nonzero when only a reboot is pending.
+	if (-not (Test-VcTools)) {
+		throw "Failed to install the Visual Studio C++ Build Tools"
+	}
+}
+
+if (-not (Test-Path "$HOME\.cargo\bin\rustup.exe")) {
+	$rustupInit = Join-Path ([IO.Path]::GetTempPath()) "rustup-init.exe"
+
+	curl.exe --proto "=https" --tlsv1.2 -fsSL -o $rustupInit https://win.rustup.rs/{{ if eq .chezmoi.arch "arm64" }}aarch64{{ else }}x86_64{{ end }}
+	if ($LASTEXITCODE -ne 0) {
+		throw "Failed to download rustup-init"
+	}
+
+	& $rustupInit -y
+	$exitCode = $LASTEXITCODE
+	Remove-Item $rustupInit -ErrorAction SilentlyContinue
+
+	if ($exitCode -ne 0) {
+		throw "Failed to install Rust"
+	}
 }
 
 if (-not (Get-Command vp -ErrorAction SilentlyContinue)) {
