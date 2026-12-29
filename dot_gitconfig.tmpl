@@ -1,0 +1,30 @@
+[core]
+	editor = nvim
+[init]
+	defaultBranch = main
+[user]
+	name = {{ .name }}
+	email = {{ .email }}
+[pull]
+	rebase = true
+[alias]
+	bd = branch -d
+	bdf = branch -D
+	bvv = branch -vv
+	cpn = cherry-pick -n
+	icp = "!f() { git init; git remote add origin \"$1\"; git add .; git commit -m \"feat: initial commit\"; git push -u origin main; }; f"
+	sb = switch -
+	sc = switch -c
+	scm = "!f() { git switch -c \"$1\" main; }; f"
+	sm = switch main
+	smp = "!f() { git switch main; git pull; }; f"
+	sw = switch
+	undo = reset --soft HEAD~1
+	pf = push --force-with-lease
+	pod = push origin --delete
+	pom = pull origin main
+	wip = "commit -m 'wip'"
+[rerere]
+  enabled = true
+[stash]
+	showIncludeUntracked = true

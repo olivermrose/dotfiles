@@ -1,0 +1,124 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# General
+
+command_timeout = 1000
+
+format = """
+$username\
+$hostname\
+$localip\
+$shlvl\
+$kubernetes\
+$directory\
+$git_branch\
+$git_commit\
+$git_state\
+$git_status\
+$git_metrics\
+$docker_context\
+$package\
+$buf\
+$c\
+$cmake\
+$container\
+$dart\
+$deno\
+$dotnet\
+$elixir\
+$elm\
+$golang\
+$haskell\
+$helm\
+$java\
+$julia\
+$kotlin\
+$lua\
+$nodejs\
+$python\
+$ruby\
+$rust\
+$scala\
+$swift\
+$memory_usage\
+$env_var\
+$crystal\
+$cmd_duration\
+$line_break\
+$time\
+$shell\
+$character"""
+
+[character]
+success_symbol = "[❯](bold #7EE787)"
+error_symbol = "[❯](bold #FFA198)"
+
+[cmd_duration]
+min_time = 0
+show_milliseconds = true
+format = "executed in [$duration](#79C0FF)"
+
+[directory]
+format = "[➜](#7EE787) [$path]($style)[$read_only]($read_only_style) "
+read_only = " "
+style = "#79C0FF"
+
+[git_branch]
+format = '[git:\(](bold fg:#D2A8FF)[$branch](#FF7B72)[\)](bold fg:#D2A8FF) '
+
+[git_commit]
+disabled = true
+format = '#[$hash](#A5D6FF)[\)](bold fg:#D2A8FF) '
+only_detached = false
+
+[git_status]
+format = "([$all_status$ahead_behind ]($style))"
+style = "bold #FF7B72"
+conflicted = "!"
+ahead = ">"
+behind = "<"
+diverged = "?"
+deleted = "-"
+staged = "+"
+modified = "*"
+stashed = "#"
+renamed = "="
+
+[shell]
+disabled = false
+
+[time]
+disabled = false
+use_12hr = false
+format = '\[[$time](fg:#6E7681)\] '
+
+# Languages
+
+[java]
+style = "bold fg:#f89820"
+symbol = "Java "
+
+[nodejs]
+format = "via [$symbol$version ]($style)"
+symbol = "Node.js "
+
+[package]
+format = "is [$version](bold green) "
+
+[docker_context]
+symbol = "Docker "
+
+[golang]
+symbol = "Go "
+
+[julia]
+symbol = "Julia "
+
+[python]
+symbol = "Python "
+
+[ruby]
+symbol = "Ruby "
+
+[rust]
+symbol = "Rust "
